@@ -77,10 +77,10 @@ export function getBambuDeviceEntities(
     if (value.device_id === device_id) {
       for (const key of entities) {
         if (value.platform == "bambu_lab") {
-          const divider = key.indexOf('|')
+          const divider = key.indexOf("|");
           if (divider != -1) {
-            const type = key.slice(0, divider)
-            const name = key.slice(divider + 1)
+            const type = key.slice(0, divider);
+            const name = key.slice(divider + 1);
             if (value.entity_id.startsWith(type) && name == value.translation_key) {
               result[name] = value;
             }
@@ -91,11 +91,11 @@ export function getBambuDeviceEntities(
               // Support new translation keys with slot state attribute
               // e.g. "tray_1" matches translation_key "tray" with slot=1
               // e.g. "hotend_rack_hotend_2" matches translation_key "hotend_rack_hotend" with slot=2
-              const slotMatch = key.match(/^(.+)_(\d+)$/)
+              const slotMatch = key.match(/^(.+)_(\d+)$/);
               if (slotMatch && value.translation_key === slotMatch[1]) {
-                const slot = hass.states[value.entity_id]?.attributes?.slot
+                const slot = hass.states[value.entity_id]?.attributes?.slot;
                 if (slot != null && String(slot) === slotMatch[2]) {
-                  result[key] = value
+                  result[key] = value;
                 }
               }
             }
@@ -178,8 +178,11 @@ export function showEntityMoreInfo(obj: HTMLElement, entity: Entity) {
 }
 
 export async function getFilamentData(hass, target_id) {
-  return hass.callService( "bambu_lab", "get_filament_data", {
-      entity_id: target_id
+  return hass.callService(
+    "bambu_lab",
+    "get_filament_data",
+    {
+      entity_id: target_id,
     },
     undefined,
     true,
@@ -233,7 +236,7 @@ export async function loadFilament(hass, target_id) {
   //github.com/home-assistant/frontend/blob/dev/src/types.ts#L251
   hass
     .callService("bambu_lab", "load_filament", {
-        entity_id: target_id
+      entity_id: target_id,
     })
     .then(() => {
       console.log("Load filament service called successfully");
@@ -251,7 +254,7 @@ export async function unloadFilament(hass, target_id) {
 
   hass
     .callService("bambu_lab", "unload_filament", {
-      device_id: device_id
+      device_id: device_id,
     })
     .then(() => {
       console.log("Unload filament service called successfully");
@@ -294,11 +297,7 @@ export function isSkipButtonEnabled(hass, entities) {
   const countOfPrintableObjects = Object.keys(printableObjects).length;
 
   const pickImageState = hass.states[entities["pick_image"].entity_id].state;
-  if (
-    pickImageState == undefined ||
-    countOfPrintableObjects < 2 ||
-    countOfPrintableObjects > 64
-  ) {
+  if (pickImageState == undefined || countOfPrintableObjects < 2 || countOfPrintableObjects > 64) {
     return false;
   }
 
@@ -342,87 +341,137 @@ export function getAttachedDeviceIds(hass, device_id): string[] {
   const devices: string[] = [];
 
   // Find all devices that are connected via this device
-  const connectedDevices = Object.values(hass.devices)
-    .filter((device: any) => device.via_device_id === device_id);
-  
+  const connectedDevices = Object.values(hass.devices).filter(
+    (device: any) => device.via_device_id === device_id
+  );
+
   // Add each connected device to the list
   connectedDevices.forEach((device: any) => {
     devices.push(device.id);
   });
 
-  
   return devices;
 }
 
 export function isMqttEncryptionEnabled(hass, deviceEntities) {
-    // Check if mqtt encryption is present and enabled.
-    if (hass.states[deviceEntities.mqtt_encryption.entity_id].state == "on" &&
-        hass.states[deviceEntities.developer_lan_mode.entity_id].state == "off") {
-        return true;
-    }
+  // Check if mqtt encryption is present and enabled.
+  if (
+    hass.states[deviceEntities.mqtt_encryption.entity_id].state == "on" &&
+    hass.states[deviceEntities.developer_lan_mode.entity_id].state == "off"
+  ) {
+    return true;
+  }
 
-    return false;
+  return false;
 }
 
 export function isHybridMqttConnection(hass, deviceEntities) {
-    return hass.states[deviceEntities.hybrid_mode_blocks_control.entity_id].state == "on";
+  return hass.states[deviceEntities.hybrid_mode_blocks_control.entity_id].state == "on";
 }
 
 export function getFormattedTime(hass, entity_id) {
-    const stateObj = hass.states[entity_id]
-    const unit = stateObj.attributes.unit_of_measurement;
-    let value = Number(stateObj.state);
+  const stateObj = hass.states[entity_id];
+  const unit = stateObj.attributes.unit_of_measurement;
+  let value = Number(stateObj.state);
 
-    switch (unit) {
-      case "s":
-        value = value;
-        break;
-      case "min":
-        value = value * 60;
-        break;
-      case "h":
-        value = value * 3600;
-        break;
-      case "d":
-        value = value * 86400;
-        break;
-      default:
-        console.warn(`Unknown duration unit: ${unit}`);
-    }
+  switch (unit) {
+    case "s":
+      value = value;
+      break;
+    case "min":
+      value = value * 60;
+      break;
+    case "h":
+      value = value * 3600;
+      break;
+    case "d":
+      value = value * 86400;
+      break;
+    default:
+      console.warn(`Unknown duration unit: ${unit}`);
+  }
 
-    const days = Math.floor(value / 86400);
-    const hours = Math.floor((value % 86400) / 3600);
-    const minutes = Math.floor((value % 3600) / 60);
-    const seconds = Math.floor(value % 60);
+  const days = Math.floor(value / 86400);
+  const hours = Math.floor((value % 86400) / 3600);
+  const minutes = Math.floor((value % 3600) / 60);
+  const seconds = Math.floor(value % 60);
 
-    const locale = hass.locale?.language ?? navigator.language;
-    const fmt = new (Intl as any).DurationFormat(locale, { style: "narrow" });
-    if (days != 0) {
-      return fmt.format({
-        days: days,
-        hours: hours,
-      });
-    } else if (hours != 0) {
-      return fmt.format({
-        hours: hours,
-        minutes: minutes,
-      });
-    } else {
-      return fmt.format({
-        minutes: minutes,
-        seconds: seconds,
-      });
-    }
+  const locale = hass.locale?.language ?? navigator.language;
+  const fmt = new (Intl as any).DurationFormat(locale, { style: "narrow" });
+  if (days != 0) {
+    return fmt.format({
+      days: days,
+      hours: hours,
+    });
+  } else if (hours != 0) {
+    return fmt.format({
+      hours: hours,
+      minutes: minutes,
+    });
+  } else {
+    return fmt.format({
+      minutes: minutes,
+      seconds: seconds,
+    });
+  }
 }
 
 // Helper to check if two models are compatible (P1P, P1S, X1C, X1E are equivalent)
 export function areModelsCompatible(modelA: string, modelB: string): boolean {
-    const eqSet = ["P2S", "P1P", "P1S", "X1C", "X1E"];
-    // TO BE DETERMINED:
-    // Is H2C compatible with H2D?
-    // Is P2S really compatible given it has a different filament cutter?
-    const normA = modelA.trim().toUpperCase();
-    const normB = modelB.trim().toUpperCase();
-    if (eqSet.includes(normA) && eqSet.includes(normB)) return true;
-    return normA === normB;
+  const eqSet = ["P2S", "P1P", "P1S", "X1C", "X1E"];
+  // TO BE DETERMINED:
+  // Is H2C compatible with H2D?
+  // Is P2S really compatible given it has a different filament cutter?
+  const normA = modelA.trim().toUpperCase();
+  const normB = modelB.trim().toUpperCase();
+  if (eqSet.includes(normA) && eqSet.includes(normB)) return true;
+  return normA === normB;
+}
+
+export function getElegooDeviceEntities(
+  hass,
+  device_id,
+  entities: string[]
+): { [key: string]: Entity } {
+  const result: { [key: string]: Entity } = {};
+  for (let k in hass.entities) {
+    const value = hass.entities[k];
+    if (value.device_id === device_id) {
+      for (const key of entities) {
+        if (value.platform == "elegoo_printer") {
+          const divider = key.indexOf("|");
+          if (divider != -1) {
+            const type = key.slice(0, divider);
+            const name = key.slice(divider + 1);
+            if (value.entity_id.startsWith(type) && name == value.translation_key) {
+              result[name] = value;
+            }
+          } else {
+            if (key == value.translation_key) {
+              result[key] = value;
+            } else {
+              const slotMatch = key.match(/^(.+)_(\d+)$/);
+              if (slotMatch && value.translation_key === slotMatch[1]) {
+                const slot = hass.states[value.entity_id]?.attributes?.slot;
+                if (slot != null && String(slot) === slotMatch[2]) {
+                  result[key] = value;
+                }
+              }
+            }
+          }
+        } else if (value.platform == "mqtt") {
+          let regex;
+          if (key.startsWith("^")) {
+            regex = new RegExp(key);
+          } else {
+            regex = new RegExp(`.*${key}$`);
+          }
+          if (regex.test(value.entity_id)) {
+            result[key] = value;
+          }
+        }
+      }
+    }
+  }
+  return result;
 }

@@ -7,6 +7,8 @@ import "./cards/print-status-card/print-status-card";
 console.info("🐼 Loaded: Print Status Card");
 import "./cards/spool-card/spool-card";
 console.info("🐼 Loaded: Spool Card");
+import "./cards/elegoo-print-status-card/elegoo-print-status-card";
+console.info("🐼 Loaded: Elegoo Print Status Card");
 // import "./cards/example-card/example-card";
 // console.info("🐼 Loaded: Example Card");
 
