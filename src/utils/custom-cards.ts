@@ -11,7 +11,7 @@ export function registerCustomCard(params: RegisterCardParams) {
   };
   windowWithCards.customCards = windowWithCards.customCards || [];
 
-  const cardPage = params.type.replace("-card", "").replace("ha-bambulab-", "");
+  const cardPage = params.type.replace("-card", "").replace("ha-elegoo-", "");
   windowWithCards.customCards.push({
     ...params,
     preview: true,

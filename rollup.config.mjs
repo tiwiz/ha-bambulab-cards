@@ -56,7 +56,7 @@ const plugins = [
 
 export default [
   {
-    input: "src/ha-bambulab-cards.ts",
+    input: "src/ha-elegoo-cards.ts",
     output: {
       dir: "dist",
       format: "es",

@@ -1,7 +1,7 @@
 {
-  "name": "ha-bambulab-cards",
-  "version": "0.2.5",
-  "description": "Home Assistant Bambu Lab Cards",
+  "name": "ha-elegoo-cards",
+  "version": "0.1.0",
+  "description": "Home Assistant Elegoo Cards",
   "main": "index.js",
   "scripts": {
     "start": "rollup -c --watch --bundleConfigAsCjs",
@@ -9,12 +9,12 @@
     "build:strict": "cross-env IGNORE_TS_ERRORS=false rollup -c --bundleConfigAsCjs",
     "format": "prettier --write ."
   },
-  "author": "Greg Hesp",
+  "author": "Elegoo HA Contributors",
   "repository": {
     "type": "git",
-    "url": "https://github.com/greghesp/ha-bambulab"
+    "url": "https://github.com/tiwiz/ha-elegoo-cards"
   },
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@lit/context": "^1.1.4",
     "lit": "^3.2.1",
